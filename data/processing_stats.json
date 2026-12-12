@@ -1,0 +1,39 @@
+{
+  "train_rows": 4500000,
+  "eval_rows": 350000,
+  "raw_rows": 4850000,
+  "clean_rows": 4850000,
+  "dropped_rows": 0,
+  "missing_counts": {
+    "city_id": 0,
+    "store_id": 0,
+    "management_group_id": 0,
+    "first_category_id": 0,
+    "second_category_id": 0,
+    "third_category_id": 0,
+    "product_id": 0,
+    "dt": 0,
+    "sale_amount": 0,
+    "stock_hour6_22_cnt": 0,
+    "discount": 0,
+    "holiday_flag": 0,
+    "activity_flag": 0,
+    "precpt": 0,
+    "avg_temperature": 0,
+    "avg_humidity": 0,
+    "avg_wind_level": 0
+  },
+  "parquet_verification": {
+    "cleaned": 4850000,
+    "transformed": 4850000,
+    "aggregated": 50000,
+    "final": 4850000
+  },
+  "date_min": "2024-03-28",
+  "date_max": "2024-07-02",
+  "cities": 18,
+  "stores": 898,
+  "products": 865,
+  "stockout_rows": 2714556,
+  "stockout_rate": 0.5597022680412371
+}

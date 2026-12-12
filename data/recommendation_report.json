@@ -1,0 +1,8 @@
+{
+  "rows": 50000,
+  "lead_time_days": 7,
+  "safety_factor": 1.5,
+  "high_priority": 48910,
+  "medium_priority": 912,
+  "low_priority": 178
+}

@@ -1,0 +1,208 @@
+{
+  "horizon_days": 7,
+  "granularity": "daily",
+  "target_definition": {
+    "demand": "sum of sale_amount over origin_date + 1 through origin_date + 7",
+    "stockout": "1 if any stockout occurs from origin_date + 1 through origin_date + 7"
+  },
+  "date_ranges": {
+    "initial_stockout_training_origin_end": "2024-05-21",
+    "validation_origin_start": "2024-05-29",
+    "validation_origin_end": "2024-06-11",
+    "final_training_origin_end": "2024-06-11",
+    "test_origin_start": "2024-06-19",
+    "test_origin_end": "2024-06-25",
+    "test_target_end": "2024-07-02"
+  },
+  "data_validation": {
+    "expected_dates_per_store_product": 97,
+    "min_dates_per_store_product": 97,
+    "max_dates_per_store_product": 97,
+    "incomplete_store_product_pairs": 0
+  },
+  "demand_features": [
+    "demand_at_origin",
+    "demand_lag_1",
+    "demand_lag_7",
+    "demand_mean_previous_7",
+    "stock_count_at_origin",
+    "stockout_rate_previous_7",
+    "day_of_week",
+    "month"
+  ],
+  "stockout_features": [
+    "demand_at_origin",
+    "demand_lag_1",
+    "demand_lag_7",
+    "demand_mean_previous_7",
+    "stock_count_at_origin",
+    "stockout_rate_previous_7",
+    "day_of_week",
+    "month"
+  ],
+  "feature_availability": "All features are measured at or before origin_date. Future weather, future sales, and future stock labels are excluded.",
+  "demand": {
+    "rmse": 2.737946191209536,
+    "mae": 1.6484454642744402,
+    "r2": 0.9518208672407565,
+    "nonnegative_forecast_metrics": {
+      "rmse": 2.7378407075146587,
+      "mae": 1.6480154616744935,
+      "r2": 0.9518245795233847
+    },
+    "negative_raw_predictions": 353,
+    "prediction_rows": 350000,
+    "training_rows": 3450000,
+    "test_rows": 350000,
+    "target": "future_demand_7d",
+    "features": [
+      "demand_at_origin",
+      "demand_lag_1",
+      "demand_lag_7",
+      "demand_mean_previous_7",
+      "stock_count_at_origin",
+      "stockout_rate_previous_7",
+      "day_of_week",
+      "month"
+    ]
+  },
+  "stockout": {
+    "accuracy": 0.9811342857142857,
+    "precision": 0.9811342857142857,
+    "recall": 1.0,
+    "specificity": 0.0,
+    "balanced_accuracy": 0.5,
+    "f1": 0.9904773167463949,
+    "predicted_positive_rows": 350000,
+    "true_positive": 343397,
+    "false_positive": 6603,
+    "true_negative": 0,
+    "false_negative": 0,
+    "rows": 350000,
+    "roc_auc": 0.7744880361971279,
+    "training_rows": 3450000,
+    "test_rows": 350000,
+    "always_positive_baseline_accuracy": 0.9811342857142857,
+    "validation": {
+      "threshold": 0.05,
+      "true_positive": 677419,
+      "false_positive": 22581,
+      "true_negative": 0,
+      "false_negative": 0,
+      "accuracy": 0.9677414285714285,
+      "precision": 0.9677414285714285,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "balanced_accuracy": 0.5,
+      "f1": 0.9836062955426054,
+      "rows": 700000,
+      "f2": 0.9933773766187755
+    },
+    "validation_class_counts": {
+      "1": 677419,
+      "0": 22581
+    },
+    "test_class_counts": {
+      "1": 343397,
+      "0": 6603
+    },
+    "threshold_selection": "F2-maximizing threshold on the earlier chronological validation period",
+    "threshold_candidates": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "positive_test_rate": 0.9811342857142857,
+    "features": [
+      "demand_at_origin",
+      "demand_lag_1",
+      "demand_lag_7",
+      "demand_mean_previous_7",
+      "stock_count_at_origin",
+      "stockout_rate_previous_7",
+      "day_of_week",
+      "month"
+    ]
+  },
+  "baseline_comparison": {
+    "demand": {
+      "rmse": 0.6178369519060394,
+      "mae": 0.37018759357840464,
+      "r2": 0.8235980566180381,
+      "features": [
+        "lag_1_demand",
+        "lag_7_demand",
+        "rolling_7_demand",
+        "stock_hour6_22_cnt",
+        "discount",
+        "holiday_flag",
+        "activity_flag",
+        "precpt",
+        "avg_temperature",
+        "avg_humidity",
+        "avg_wind_level",
+        "day_of_week",
+        "month"
+      ],
+      "train_rows": 3880322,
+      "test_rows": 969678
+    },
+    "stockout": {
+      "area_under_roc": 0.5576041074603338,
+      "accuracy": 0.5683494933369634,
+      "f1": 0.4938759322271342,
+      "precision": 0.5725644605767954,
+      "recall": 0.8993413249863045,
+      "confusion_matrix": {
+        "true_negative": 63539,
+        "false_positive": 363990,
+        "false_negative": 54572,
+        "true_positive": 487577
+      },
+      "features": [
+        "lag_1_demand",
+        "lag_7_demand",
+        "rolling_7_demand",
+        "sale_amount",
+        "discount",
+        "holiday_flag",
+        "activity_flag",
+        "precpt",
+        "avg_temperature",
+        "avg_humidity",
+        "avg_wind_level",
+        "day_of_week",
+        "month"
+      ],
+      "train_rows": 3880322,
+      "test_rows": 969678
+    }
+  },
+  "methodology": {
+    "split": "Chronological by origin date with non-overlapping label periods between train, validation, and test",
+    "initial_train_end": "2024-05-21",
+    "validation_start": "2024-05-29",
+    "validation_end": "2024-06-11",
+    "final_train_end": "2024-06-11",
+    "test_start": "2024-06-19",
+    "test_end": "2024-06-25",
+    "same_period_target_features": false,
+    "future_target_features_in_model": false
+  }
+}

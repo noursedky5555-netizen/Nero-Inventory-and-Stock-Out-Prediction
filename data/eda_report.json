@@ -1,0 +1,48 @@
+{
+  "rows_analyzed": 4850000,
+  "missing_counts": {
+    "city_id": 0,
+    "store_id": 0,
+    "management_group_id": 0,
+    "first_category_id": 0,
+    "second_category_id": 0,
+    "third_category_id": 0,
+    "product_id": 0,
+    "dt": 0,
+    "sale_amount": 0,
+    "stock_hour6_22_cnt": 0,
+    "discount": 0,
+    "holiday_flag": 0,
+    "activity_flag": 0,
+    "precpt": 0,
+    "avg_temperature": 0,
+    "avg_humidity": 0,
+    "avg_wind_level": 0,
+    "year": 0,
+    "month": 0,
+    "day": 0,
+    "day_of_week": 0,
+    "stockout": 0,
+    "low_stock": 0,
+    "zero_sales": 0,
+    "hourly_sales_sum": 0,
+    "stock_status_sum": 0
+  },
+  "demand_by_month_rows": 5,
+  "demand_by_category_rows": 32,
+  "store_performance_rows": 898,
+  "stockout_summary": [
+    {
+      "stockout": 0,
+      "rows": 2135444,
+      "avg_demand": 1.0357,
+      "avg_stock_count": 7.1768
+    },
+    {
+      "stockout": 1,
+      "rows": 2714556,
+      "avg_demand": 0.9945,
+      "avg_stock_count": 0.0
+    }
+  ]
+}

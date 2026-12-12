@@ -1,0 +1,30 @@
+{
+  "area_under_roc": 0.5576041074603338,
+  "accuracy": 0.5683494933369634,
+  "f1": 0.4938759322271342,
+  "precision": 0.5725644605767954,
+  "recall": 0.8993413249863045,
+  "confusion_matrix": {
+    "true_negative": 63539,
+    "false_positive": 363990,
+    "false_negative": 54572,
+    "true_positive": 487577
+  },
+  "features": [
+    "lag_1_demand",
+    "lag_7_demand",
+    "rolling_7_demand",
+    "sale_amount",
+    "discount",
+    "holiday_flag",
+    "activity_flag",
+    "precpt",
+    "avg_temperature",
+    "avg_humidity",
+    "avg_wind_level",
+    "day_of_week",
+    "month"
+  ],
+  "train_rows": 3880322,
+  "test_rows": 969678
+}

@@ -65,11 +65,20 @@ def test_dashboard_defines_all_seven_pages():
         "Dataset & Architecture",
     ):
         assert page_name in app
-    assert 'read_parquet("data/demand_predictions")' in app
-    assert 'read_parquet("data/stockout_predictions")' in app
+    assert '"data/demand_predictions", store_id=' in app
+    assert '"data/stockout_predictions", store_id=' in app
     assert 'read_parquet("data/inventory_recommendations")' in app
-    assert 'read_parquet("data/future_demand_predictions")' in app
-    assert 'read_parquet("data/future_stockout_predictions")' in app
+    assert '"data/future_demand_predictions", store_id=' in app
+    assert '"data/future_stockout_predictions", store_id=' in app
+
+
+def test_dashboard_requirements_do_not_install_spark():
+    dashboard_requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    pipeline_requirements = (ROOT / "requirements-pipeline.txt").read_text(
+        encoding="utf-8"
+    )
+    assert "pyspark" not in dashboard_requirements.lower()
+    assert "pyspark" in pipeline_requirements.lower()
 
 
 def test_recommendation_formula_and_priority_are_consistent():

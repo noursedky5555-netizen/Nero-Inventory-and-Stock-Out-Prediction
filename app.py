@@ -57,11 +57,15 @@ div[data-testid="stDataFrame"] {
 
 
 @st.cache_data
-def read_parquet(relative_path: str) -> pd.DataFrame:
+def read_parquet(
+    relative_path: str, store_id: int | str | None = None
+) -> pd.DataFrame:
     path = ROOT / relative_path
     if not path.exists():
         return pd.DataFrame()
-    table = ds.dataset(str(path), format="parquet").to_table()
+    parquet_dataset = ds.dataset(str(path), format="parquet")
+    filters = ds.field("store_id") == store_id if store_id is not None else None
+    table = parquet_dataset.to_table(filter=filters)
     return table.to_pandas()
 
 
@@ -108,18 +112,11 @@ recommendation_report = read_json("data/recommendation_report.json")
 
 agg = read_parquet("data/aggregated")
 recommendations = read_parquet("data/inventory_recommendations")
-demand_predictions = read_parquet("data/demand_predictions")
-stockout_predictions = read_parquet("data/stockout_predictions")
-future_demand_predictions = read_parquet("data/future_demand_predictions")
-future_stockout_predictions = read_parquet("data/future_stockout_predictions")
-if not future_demand_predictions.empty and "prediction_nonnegative" not in future_demand_predictions:
-    future_demand_predictions["prediction_nonnegative"] = (
-        future_demand_predictions["prediction"].clip(lower=0)
-    )
 demand_by_month = read_parquet("data/eda/demand_by_month")
 demand_by_category = read_parquet("data/eda/demand_by_category")
-store_performance = read_parquet("data/eda/store_performance")
-stockout_summary = read_parquet("data/eda/stockout_summary")
+store_options = (
+    sorted(agg["store_id"].dropna().unique().tolist()) if not agg.empty else []
+)
 
 with st.sidebar:
     st.markdown("## NERO")
@@ -257,19 +254,18 @@ elif page == "Demand Analytics":
         st.dataframe(table, width="stretch")
         download_csv(table, "Download demand table", "nero_demand.csv")
 
-    if not demand_predictions.empty:
+    if (ROOT / "data/demand_predictions").exists() and store_options:
         st.subheader("Existing Baseline Prediction — Same-Day Target")
         st.warning(
             "This preserved random-split baseline predicts same-row sales; "
             "it is not a future forecast."
         )
-        baseline_stores = sorted(demand_predictions["store_id"].unique().tolist())
         baseline_store = st.selectbox(
-            "Baseline test store", baseline_stores, key="baseline_demand_store"
+            "Baseline test store", store_options, key="baseline_demand_store"
         )
-        baseline_rows = demand_predictions[
-            demand_predictions["store_id"] == baseline_store
-        ].head(2000)
+        baseline_rows = read_parquet(
+            "data/demand_predictions", store_id=baseline_store
+        ).head(2000)
         if not baseline_rows.empty:
             baseline_fig = px.scatter(
                 baseline_rows, x="sale_amount", y="prediction",
@@ -286,13 +282,17 @@ elif page == "Demand Analytics":
                 "Download same-day baseline predictions",
                 "nero_baseline_demand_predictions.csv",
             )
+    else:
+        st.info("Same-day baseline prediction Parquet output is unavailable.")
 
     st.divider()
     st.subheader("Future-Oriented 7-Day Demand Forecast")
     if not future_metrics:
         st.info("Future-horizon model outputs are not available.")
-    elif future_demand_predictions.empty:
+    elif not (ROOT / "data/future_demand_predictions").exists():
         st.warning("Future demand prediction Parquet output is unavailable.")
+    elif not store_options:
+        st.warning("Aggregated Parquet data is unavailable for store filtering.")
     else:
         fm = future_metrics["demand"]
         served_metrics = fm.get("nonnegative_forecast_metrics", fm)
@@ -304,11 +304,16 @@ elif page == "Demand Analytics":
             "Target: sum of sales on the seven days after each origin date. "
             "Forecast origins: 2024-06-19 through 2024-06-25."
         )
-        forecast_stores = sorted(future_demand_predictions["store_id"].unique().tolist())
-        forecast_store = st.selectbox("Forecast store", forecast_stores, key="future_demand_store")
-        forecast_store_rows = future_demand_predictions[
-            future_demand_predictions["store_id"] == forecast_store
-        ]
+        forecast_store = st.selectbox(
+            "Forecast store", store_options, key="future_demand_store"
+        )
+        forecast_store_rows = read_parquet(
+            "data/future_demand_predictions", store_id=forecast_store
+        ).copy()
+        if "prediction_nonnegative" not in forecast_store_rows:
+            forecast_store_rows["prediction_nonnegative"] = (
+                forecast_store_rows["prediction"].clip(lower=0)
+            )
         forecast_plot = (
             forecast_store_rows.groupby("origin_date", as_index=False)
             .agg(
@@ -376,21 +381,20 @@ elif page == "Stock-Out Risk":
         table = risk.nlargest(200, "stockout_rate")
         st.dataframe(table, width="stretch")
         download_csv(table, "Download stock-out risk table", "nero_stockout_risk.csv")
-    if not stockout_predictions.empty:
+    if (ROOT / "data/stockout_predictions").exists() and store_options:
         st.subheader("Existing Baseline Prediction — Same-Day Target")
         st.warning(
             "This preserved random-split baseline predicts a same-row stock-out label. "
             "It is not a future stock-out prediction."
         )
-        baseline_stock_stores = sorted(stockout_predictions["store_id"].unique().tolist())
         baseline_stock_store = st.selectbox(
             "Baseline stock-out store",
-            baseline_stock_stores,
+            store_options,
             key="baseline_stockout_store",
         )
-        baseline_stock_rows = stockout_predictions[
-            stockout_predictions["store_id"] == baseline_stock_store
-        ].head(3000).copy()
+        baseline_stock_rows = read_parquet(
+            "data/stockout_predictions", store_id=baseline_stock_store
+        ).head(3000).copy()
         baseline_stock_rows["probability_positive"] = baseline_stock_rows[
             "probability"
         ].apply(extract_probability)
@@ -412,12 +416,16 @@ elif page == "Stock-Out Risk":
             "Download same-day stock-out baseline",
             "nero_baseline_stockout_predictions.csv",
         )
+    else:
+        st.info("Same-day baseline stock-out Parquet output is unavailable.")
     st.divider()
     st.subheader("Future Stock-Out Prediction — Next Seven Days")
     if not future_metrics:
         st.info("Future-horizon model outputs are not available.")
-    elif future_stockout_predictions.empty:
+    elif not (ROOT / "data/future_stockout_predictions").exists():
         st.warning("Future stock-out prediction Parquet output is unavailable.")
+    elif not store_options:
+        st.warning("Aggregated Parquet data is unavailable for store filtering.")
     else:
         fm = future_metrics["stockout"]
         c1, c2, c3 = st.columns(3)
@@ -438,13 +446,12 @@ elif page == "Stock-Out Risk":
             "The model score is not calibrated as a real-world probability. "
             "Historical stock-out rates above are descriptive, not future probabilities."
         )
-        prediction_stores = sorted(future_stockout_predictions["store_id"].unique().tolist())
         prediction_store = st.selectbox(
-            "Future prediction store", prediction_stores, key="future_stockout_store"
+            "Future prediction store", store_options, key="future_stockout_store"
         )
-        future_store_rows = future_stockout_predictions[
-            future_stockout_predictions["store_id"] == prediction_store
-        ].copy()
+        future_store_rows = read_parquet(
+            "data/future_stockout_predictions", store_id=prediction_store
+        ).copy()
         future_store_rows["actual_label"] = future_store_rows["label"].map(
             {0: "No stock-out", 1: "Stock-out"}
         )
@@ -654,11 +661,22 @@ elif page == "Model Evaluation":
         p1.metric("Precision", f"{stockout_metrics.get('precision', 0):.4f}")
         p2.metric("Recall", f"{stockout_metrics.get('recall', 0):.4f}")
 
+    sample_store = None
+    if store_options:
+        sample_store = st.selectbox(
+            "Prediction sample store", store_options, key="evaluation_prediction_store"
+        )
+
     left, right = st.columns(2)
     with left:
         st.subheader("Demand Forecast Test Predictions")
-        if not demand_predictions.empty:
-            sample = demand_predictions.head(3000).copy()
+        if sample_store is not None:
+            sample = read_parquet(
+                "data/demand_predictions", store_id=sample_store
+            ).head(3000).copy()
+        else:
+            sample = pd.DataFrame()
+        if not sample.empty:
             fig = px.scatter(
                 sample, x="sale_amount", y="prediction",
                 title="Actual vs. Predicted Demand",
@@ -673,10 +691,17 @@ elif page == "Model Evaluation":
             )
             st.plotly_chart(fig, width="stretch")
             download_csv(sample, "Download demand prediction sample", "nero_demand_predictions.csv")
+        else:
+            st.info("Demand prediction Parquet output is unavailable.")
     with right:
         st.subheader("Stock-Out Classification Test Predictions")
-        if not stockout_predictions.empty:
-            sample = stockout_predictions.head(3000).copy()
+        if sample_store is not None:
+            sample = read_parquet(
+                "data/stockout_predictions", store_id=sample_store
+            ).head(3000).copy()
+        else:
+            sample = pd.DataFrame()
+        if not sample.empty:
             sample["probability_positive"] = sample["probability"].apply(extract_probability)
             fig = px.histogram(
                 sample, x="probability_positive", color="label", barmode="overlay",
@@ -685,6 +710,8 @@ elif page == "Model Evaluation":
             )
             st.plotly_chart(fig, width="stretch")
             download_csv(sample.drop(columns=["probability"]), "Download stock-out prediction sample", "nero_stockout_predictions.csv")
+        else:
+            st.info("Stock-out prediction Parquet output is unavailable.")
 
     st.subheader("Saved MLlib Model Artifacts")
     model_status = pd.DataFrame([
@@ -709,7 +736,19 @@ else:
             ]),
             width="stretch",
         )
-        st.json(dataset)
+        dataset_summary = {
+            "source": dataset.get("source"),
+            "total_rows": dataset.get("total_rows"),
+            "files": {
+                name: {
+                    key: value
+                    for key, value in details.items()
+                    if key != "path"
+                }
+                for name, details in dataset.get("files", {}).items()
+            },
+        }
+        st.json(dataset_summary)
 
     st.subheader("Pipeline Architecture")
     st.markdown("""

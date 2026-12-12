@@ -86,21 +86,23 @@ Java 8 or 11+ and Python 3.11 are recommended.
 
 ```powershell
 cd D:\Projects\Nero
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-pipeline.txt
 ```
 
 ## Dataset Download
 
-The downloaded dataset and generated Parquet/model artifacts are intentionally excluded
-from Git because they are large generated files. On a fresh clone, download the real
-dataset first:
+The raw dataset and large intermediate Parquet outputs are intentionally excluded from
+Git. Compact, real Parquet outputs used by the dashboard and the saved MLlib models are
+included so the deployed Streamlit app can show actual results without downloading the
+raw data or running Spark. To reproduce the complete pipeline from a fresh clone,
+download the original dataset first:
 
 ```powershell
 python -m src.data_loader
 ```
 
-Then run the full preprocessing and baseline-model pipeline to create the local data
-and model artifacts:
+Then run the full preprocessing and baseline-model pipeline to recreate the local
+intermediate data and model artifacts:
 
 ```powershell
 python run_pipeline.py
@@ -144,6 +146,17 @@ and writes only new `future_*` datasets and model directories. It refuses to ove
 future-model artifacts. It does not rerun or overwrite the 4.85-million-row preprocessing pipeline.
 
 ## Run the Dashboard
+
+The dashboard uses a lightweight dependency set and the checked-in dashboard outputs:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Streamlit Community Cloud uses `requirements.txt` by default, so it does not install
+PySpark or the pipeline-only dependencies.
+
+Run locally with:
 
 ```powershell
 cd D:\Projects\Nero

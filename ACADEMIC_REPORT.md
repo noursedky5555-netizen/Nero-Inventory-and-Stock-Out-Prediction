@@ -1,5 +1,15 @@
 # NERO: Inventory Intelligence & Stock-Out Prediction
 
+## Project Team
+
+| Member | Student ID |
+|---|---:|
+| Mahmoud Mohamed | 692400639 |
+| Nour Eldin Yasser | 692400778 |
+| Jasmine Mounir | 692400602 |
+| Rahma Hussien | 692400653 |
+| Nancy Hesham | 692400616 |
+
 ## 1. Introduction
 
 NERO is an academic inventory analytics system for examining retail demand and stock availability. It uses Apache Spark for large-scale processing and Spark MLlib for baseline machine-learning results. Streamlit provides a professional interface for interacting with processed outputs.

@@ -2,6 +2,16 @@
 
 NERO is a local university Big Data project that uses Apache Spark and PySpark to process retail inventory records, perform Spark SQL analysis, train Spark MLlib baseline models, calculate inventory recommendations, and present results through Streamlit.
 
+## Project Team
+
+| Member | Student ID |
+|---|---:|
+| Mahmoud Mohamed | 692400639 |
+| Nour Eldin Yasser | 692400778 |
+| Jasmine Mounir | 692400602 |
+| Rahma Hussien | 692400653 |
+| Nancy Hesham | 692400616 |
+
 ## Features
 
 - Processes 4.85 million real retail records

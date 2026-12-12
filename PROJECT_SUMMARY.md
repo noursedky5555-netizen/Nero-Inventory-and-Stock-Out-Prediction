@@ -1,5 +1,15 @@
 # NERO Project Summary
 
+## Project Team
+
+| Member | Student ID |
+|---|---:|
+| Mahmoud Mohamed | 692400639 |
+| Nour Eldin Yasser | 692400778 |
+| Jasmine Mounir | 692400602 |
+| Rahma Hussien | 692400653 |
+| Nancy Hesham | 692400616 |
+
 ## Problem
 
 NERO analyzes large retail inventory records to understand demand, stock availability, stock-out patterns, and restocking quantities.

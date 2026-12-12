@@ -1,3 +1,4 @@
+import base64
 import json
 from pathlib import Path
 
@@ -8,10 +9,13 @@ import streamlit as st
 import pyarrow.dataset as ds
 
 ROOT = Path(__file__).resolve().parent
+logo_svg = base64.b64encode(
+    (ROOT / "assets" / "nero-logo.svg").read_bytes()
+).decode("ascii")
 
 st.set_page_config(
     page_title="NERO Inventory Intelligence",
-    page_icon="N",
+    page_icon=str(ROOT / "assets" / "nero-favicon.png"),
     layout="wide",
 )
 
@@ -23,6 +27,7 @@ st.markdown("""
 }
 [data-testid="stHeader"] { background: transparent; }
 main .block-container { padding-top: 2rem; padding-bottom: 3rem; }
+.nero-brand img { display: block; width: 100%; height: auto; margin-bottom: 12px; }
 section[data-testid="stSidebar"] {
     border-right: 1px solid rgba(128, 128, 128, .2);
 }
@@ -119,7 +124,11 @@ store_options = (
 )
 
 with st.sidebar:
-    st.markdown("## NERO")
+    st.markdown(
+        f'<div class="nero-brand"><img src="data:image/svg+xml;base64,{logo_svg}" '
+        'alt="NERO Inventory and Demand Intelligence"></div>',
+        unsafe_allow_html=True,
+    )
     st.caption("Inventory Intelligence & Stock-Out Prediction")
     page = st.radio(
         "Navigation",

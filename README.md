@@ -57,6 +57,7 @@ raw Hugging Face Parquet
 ```text
 app.py                         Streamlit application
 run_pipeline.py                Complete pipeline entry point
+assets/                        NERO logo and favicon artwork
 src/
   data_loader.py               Dataset download/report
   spark_processor.py           Spark cleaning and transformations

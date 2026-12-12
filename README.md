@@ -166,6 +166,11 @@ python -m streamlit run app.py
 
 Open `http://localhost:8501`.
 
+## Academic Deliverables
+
+- [Academic project report (PDF)](./NERO_Academic_Report.pdf), generated from [ACADEMIC_REPORT.md](./ACADEMIC_REPORT.md)
+- [Project presentation (PPTX)](./NERO_Project_Presentation.pptx)
+
 ## Run Tests
 
 ```powershell

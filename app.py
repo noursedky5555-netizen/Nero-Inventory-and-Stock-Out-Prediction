@@ -17,14 +17,41 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] { background: #f3f6fb; }
-[data-testid="stHeader"] { background: rgba(243,246,251,.92); }
-div[data-testid="stMetric"] {
-    background: white; border: 1px solid #e8edf4; border-radius: 14px;
-    padding: 14px; box-shadow: 0 4px 14px rgba(27,55,89,.06);
+[data-testid="stAppViewContainer"] {
+    background: var(--background-color);
+    color: var(--text-color);
 }
-.nero-title { color:#14324a; letter-spacing:.04em; }
-.nero-note { background:#eaf2fb; border-left:4px solid #2d6a9f; padding:12px 16px; border-radius:8px; }
+[data-testid="stHeader"] { background: transparent; }
+main .block-container { padding-top: 2rem; padding-bottom: 3rem; }
+section[data-testid="stSidebar"] {
+    border-right: 1px solid rgba(128, 128, 128, .2);
+}
+div[data-testid="stMetric"] {
+    background: var(--secondary-background-color);
+    color: var(--text-color);
+    border: 1px solid rgba(128, 128, 128, .2);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+}
+.nero-title {
+    color: var(--text-color);
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+.nero-note {
+    background: var(--secondary-background-color);
+    color: var(--text-color);
+    border-left: 4px solid var(--primary-color);
+    padding: 12px 16px;
+    border-radius: 8px;
+}
+div[data-testid="stDataFrame"] {
+    border: 1px solid rgba(128, 128, 128, .2);
+    border-radius: 10px;
+    overflow: hidden;
+}
 </style>
 """, unsafe_allow_html=True)
 

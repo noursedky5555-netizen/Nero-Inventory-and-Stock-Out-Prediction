@@ -166,7 +166,7 @@ if page == "Executive Overview":
                 color_continuous_scale="RdYlGn_r",
                 labels={"product_id": "Product ID", "total_sales": "Total Sales"},
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         with right:
             fig = px.histogram(
                 agg, x="stockout_rate", nbins=40,
@@ -174,7 +174,7 @@ if page == "Executive Overview":
                 labels={"stockout_rate": "Stock-out Rate"},
             )
             fig.update_traces(marker_color="#cf5c36")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
 elif page == "Big Data Analytics":
     st.markdown('<h1 class="nero-title">Big Data Analytics</h1>', unsafe_allow_html=True)
@@ -199,7 +199,7 @@ elif page == "Big Data Analytics":
             title="Verified Parquet Output Row Counts",
             text_auto=",",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with right:
         st.markdown("**Verified date range**")
         st.metric("From", stats.get("date_min", "-"))
@@ -208,7 +208,14 @@ elif page == "Big Data Analytics":
         st.markdown("- DataFrame union and deduplication\n- Null validation and cleaning\n- Spark SQL aggregations\n- Lag and rolling windows\n- Parquet partitioned outputs")
 
     st.subheader("Spark Processing Statistics")
-    st.dataframe(pd.DataFrame([stats]).T.rename(columns={0: "Value"}), use_container_width=True)
+    stats_table = pd.DataFrame({
+        "Statistic": stats.keys(),
+        "Value": [
+            json.dumps(value, sort_keys=True) if isinstance(value, (dict, list)) else str(value)
+            for value in stats.values()
+        ],
+    })
+    st.dataframe(stats_table, width="stretch", hide_index=True)
 
 elif page == "Demand Analytics":
     st.markdown('<h1 class="nero-title">Demand Analytics</h1>', unsafe_allow_html=True)
@@ -227,7 +234,7 @@ elif page == "Demand Analytics":
             title=f"Highest Average Demand - Store {store}",
             labels={"product_id": "Product ID", "avg_demand": "Average Demand"},
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         if not demand_by_month.empty:
             month_fig = px.line(
@@ -236,7 +243,7 @@ elif page == "Demand Analytics":
                 title="Average Demand by Month",
                 labels={"month": "Month", "avg_demand": "Average Demand"},
             )
-            st.plotly_chart(month_fig, use_container_width=True)
+            st.plotly_chart(month_fig, width="stretch")
         if not demand_by_category.empty:
             category_fig = px.bar(
                 demand_by_category.nlargest(20, "total_demand"),
@@ -244,10 +251,10 @@ elif page == "Demand Analytics":
                 title="Demand by Product Category",
                 labels={"first_category_id": "Category ID", "total_demand": "Total Demand"},
             )
-            st.plotly_chart(category_fig, use_container_width=True)
+            st.plotly_chart(category_fig, width="stretch")
 
         table = store_df[["product_id", "avg_demand", "demand_stddev", "total_sales", "observations"]]
-        st.dataframe(table, use_container_width=True)
+        st.dataframe(table, width="stretch")
         download_csv(table, "Download demand table", "nero_demand.csv")
 
     if not demand_predictions.empty:
@@ -273,7 +280,7 @@ elif page == "Demand Analytics":
                 },
                 opacity=0.55,
             )
-            st.plotly_chart(baseline_fig, use_container_width=True)
+            st.plotly_chart(baseline_fig, width="stretch")
             download_csv(
                 baseline_rows,
                 "Download same-day baseline predictions",
@@ -321,7 +328,7 @@ elif page == "Demand Analytics":
             color="Series", markers=True,
             title=f"Actual and Predicted 7-Day Demand — Store {forecast_store}",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         if fm.get("negative_raw_predictions", 0):
             st.caption(
                 f"The unconstrained linear model produced {fm['negative_raw_predictions']} "
@@ -364,10 +371,10 @@ elif page == "Stock-Out Risk":
                 title="Stock Availability vs. Observed Stock-Out Risk",
                 labels={"avg_stock_count": "Average Stock Count", "stockout_rate": "Stock-out Rate"},
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
         table = risk.nlargest(200, "stockout_rate")
-        st.dataframe(table, use_container_width=True)
+        st.dataframe(table, width="stretch")
         download_csv(table, "Download stock-out risk table", "nero_stockout_risk.csv")
     if not stockout_predictions.empty:
         st.subheader("Existing Baseline Prediction — Same-Day Target")
@@ -399,7 +406,7 @@ elif page == "Stock-Out Risk":
                 "label": "Same-day actual label",
             },
         )
-        st.plotly_chart(baseline_stock_fig, use_container_width=True)
+        st.plotly_chart(baseline_stock_fig, width="stretch")
         download_csv(
             baseline_stock_rows.drop(columns=["probability"]),
             "Download same-day stock-out baseline",
@@ -450,8 +457,8 @@ elif page == "Stock-Out Risk":
             title=f"Future Stock-Out Model Scores — Store {prediction_store}",
             labels={"probability_positive": "Model score (not calibrated)", "actual_label": "Actual future outcome"},
         )
-        st.plotly_chart(score_fig, use_container_width=True)
-        st.dataframe(future_store_rows.head(100), use_container_width=True)
+        st.plotly_chart(score_fig, width="stretch")
+        st.dataframe(future_store_rows.head(100), width="stretch")
         download_csv(
             future_store_rows,
             "Download future stock-out predictions",
@@ -492,10 +499,10 @@ elif page == "Restocking":
             barmode="overlay", nbins=40,
             title="Recalculated Reorder Quantities",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         table = rec.nlargest(500, "recommended_reorder_recalculated")
-        st.dataframe(table, use_container_width=True)
+        st.dataframe(table, width="stretch")
         download_csv(table, "Download restocking recommendations", "nero_restocking.csv")
 
         st.caption("Lead time and safety factor are project assumptions, not values supplied by the dataset.")
@@ -604,7 +611,7 @@ elif page == "Model Evaluation":
                 "Test rows": future_stockout.get("test_rows"),
             },
         ])
-        st.dataframe(comparison, use_container_width=True)
+        st.dataframe(comparison, width="stretch")
         st.warning(
             "Baseline and future metrics are not directly comparable: the target definitions, "
             "horizons, class prevalence, and split methodology differ."
@@ -629,7 +636,7 @@ elif page == "Model Evaluation":
             columns=["Predicted: No Stock-Out", "Predicted: Stock-Out"],
         )
         st.subheader("Future Stock-Out Confusion Matrix")
-        st.dataframe(future_cm, use_container_width=True)
+        st.dataframe(future_cm, width="stretch")
 
     cm = stockout_metrics.get("confusion_matrix", {})
     if cm:
@@ -642,7 +649,7 @@ elif page == "Model Evaluation":
             index=["Actual: No Stock-Out", "Actual: Stock-Out"],
             columns=["Predicted: No Stock-Out", "Predicted: Stock-Out"],
         )
-        st.dataframe(matrix, use_container_width=True)
+        st.dataframe(matrix, width="stretch")
         p1, p2 = st.columns(2)
         p1.metric("Precision", f"{stockout_metrics.get('precision', 0):.4f}")
         p2.metric("Recall", f"{stockout_metrics.get('recall', 0):.4f}")
@@ -664,7 +671,7 @@ elif page == "Model Evaluation":
                 mode="lines", name="Perfect Prediction",
                 line={"dash": "dash", "color": "#697386"},
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             download_csv(sample, "Download demand prediction sample", "nero_demand_predictions.csv")
     with right:
         st.subheader("Stock-Out Classification Test Predictions")
@@ -676,7 +683,7 @@ elif page == "Model Evaluation":
                 nbins=30, title="Predicted Stock-Out Probability",
                 labels={"probability_positive": "Predicted Probability", "label": "Actual Label"},
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             download_csv(sample.drop(columns=["probability"]), "Download stock-out prediction sample", "nero_stockout_predictions.csv")
 
     st.subheader("Saved MLlib Model Artifacts")
@@ -686,7 +693,7 @@ elif page == "Model Evaluation":
         {"Model": "Future Demand Linear Regression", "Artifact": str(ROOT / "models/future_demand_model"), "Available": (ROOT / "models/future_demand_model").exists()},
         {"Model": "Future Stock-Out Logistic Regression", "Artifact": str(ROOT / "models/future_stockout_model"), "Available": (ROOT / "models/future_stockout_model").exists()},
     ])
-    st.dataframe(model_status, use_container_width=True)
+    st.dataframe(model_status, width="stretch")
 
 else:
     st.markdown('<h1 class="nero-title">Dataset & Architecture</h1>', unsafe_allow_html=True)
@@ -700,7 +707,7 @@ else:
                 {"File": name, "Rows": details["rows"], "Size bytes": details["size_bytes"]}
                 for name, details in dataset.get("files", {}).items()
             ]),
-            use_container_width=True,
+            width="stretch",
         )
         st.json(dataset)
 

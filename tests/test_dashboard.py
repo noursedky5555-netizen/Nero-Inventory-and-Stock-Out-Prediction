@@ -17,8 +17,11 @@ def test_all_dashboard_pages_render():
         "Stock-Out Risk",
         "Restocking",
         "Model Evaluation",
+        "AI Assistant",
         "Dataset & Architecture",
     ]
     for page in pages:
         app.radio[0].set_value(page).run()
         assert not app.exception, f"Exception rendering {page}: {app.exception}"
+        if page == "AI Assistant":
+            assert any("AI Assistant" in item.value for item in app.markdown)

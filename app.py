@@ -1,5 +1,6 @@
 import base64
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -7,6 +8,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 import pyarrow.dataset as ds
+
+from src.ai_assistant import GeminiAPIError, generate_reply
 
 ROOT = Path(__file__).resolve().parent
 logo_svg = base64.b64encode(
@@ -139,6 +142,7 @@ with st.sidebar:
             "Stock-Out Risk",
             "Restocking",
             "Model Evaluation",
+            "AI Assistant",
             "Dataset & Architecture",
         ],
     )
@@ -527,6 +531,47 @@ elif page == "Restocking":
 elif page == "Model Evaluation":
     st.markdown('<h1 class="nero-title">Model Evaluation</h1>', unsafe_allow_html=True)
 
+    st.subheader("AI Results Explainer")
+    st.caption("Get a plain-language explanation grounded in the metrics shown below.")
+    if st.button("Explain the project results", key="explain_project_results"):
+        st.session_state.pop("project_results_explanation", None)
+        api_key = os.environ.get("GOOGLE_API_KEY", "")
+        result_context = {
+            "processing": stats,
+            "same_period_demand_metrics": demand_metrics,
+            "same_period_stockout_metrics": stockout_metrics,
+            "future_metrics": future_metrics,
+            "recommendations": recommendation_report,
+            "recommendation_methodology": {
+                "reorder_formula": (
+                    "max(0, average daily demand * lead time days + "
+                    "demand standard deviation * safety factor - average stock count)"
+                ),
+                "default_lead_time_days": 7,
+                "default_safety_factor": 1.5,
+                "priority_basis": "Historical stock-out-rate thresholds in the Spark output.",
+            },
+        }
+        try:
+            with st.spinner("Explaining the model results..."):
+                st.session_state["project_results_explanation"] = generate_reply(
+                    api_key,
+                    [{
+                        "role": "user",
+                        "content": (
+                            "Explain the project's demand and stock-out model results in "
+                            "plain language. Compare the same-period baselines with the "
+                            "future-oriented models, describe what the metrics mean, and "
+                            "highlight the most important limitations and practical cautions."
+                        ),
+                    }],
+                    result_context,
+                )
+        except GeminiAPIError as error:
+            st.error(str(error))
+    if st.session_state.get("project_results_explanation"):
+        st.markdown(st.session_state["project_results_explanation"])
+
     st.subheader("Existing Same-Period Baselines")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Demand RMSE", f"{demand_metrics.get('rmse', 0):.4f}")
@@ -730,6 +775,57 @@ elif page == "Model Evaluation":
         {"Model": "Future Stock-Out Logistic Regression", "Artifact": str(ROOT / "models/future_stockout_model"), "Available": (ROOT / "models/future_stockout_model").exists()},
     ])
     st.dataframe(model_status, width="stretch")
+
+elif page == "AI Assistant":
+    st.markdown('<h1 class="nero-title">AI Assistant</h1>', unsafe_allow_html=True)
+    st.caption(
+        "Ask about project results, inventory recommendations, or general questions. "
+        "Project-specific answers use the dashboard's verified summary metrics."
+    )
+    st.caption("Your prompt and these summary metrics are sent to Google's Gemini API.")
+    st.info(
+        "AI suggestions are decision support, not guarantees. Verify important actions "
+        "against current inventory and business constraints."
+    )
+
+    project_context = {
+        "project": "NERO inventory intelligence and stock-out prediction",
+        "dataset": dataset,
+        "processing": stats,
+        "eda_summary": eda_report,
+        "same_period_demand_metrics": demand_metrics,
+        "same_period_stockout_metrics": stockout_metrics,
+        "future_metrics": future_metrics,
+        "inventory_recommendations": recommendation_report,
+        "recommendation_methodology": {
+            "reorder_formula": (
+                "max(0, average daily demand * lead time days + "
+                "demand standard deviation * safety factor - average stock count)"
+            ),
+            "default_lead_time_days": 7,
+            "default_safety_factor": 1.5,
+            "priority_basis": "Historical stock-out-rate thresholds in the Spark output.",
+        },
+    }
+    chat_messages = st.session_state.setdefault("ai_chat_messages", [])
+    for message in chat_messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    prompt = st.chat_input("Ask about the results or recommendations...")
+    if prompt:
+        chat_messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+        api_key = os.environ.get("GOOGLE_API_KEY", "")
+        try:
+            with st.spinner("Thinking..."):
+                answer = generate_reply(api_key, chat_messages, project_context)
+            chat_messages.append({"role": "assistant", "content": answer})
+            with st.chat_message("assistant"):
+                st.markdown(answer)
+        except GeminiAPIError as error:
+            st.error(str(error))
 
 else:
     st.markdown('<h1 class="nero-title">Dataset & Architecture</h1>', unsafe_allow_html=True)

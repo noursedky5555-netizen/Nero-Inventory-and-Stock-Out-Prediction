@@ -176,6 +176,23 @@ python -m streamlit run app.py
 
 Open `http://localhost:8501`.
 
+## AI Assistant
+
+The Model Evaluation page can explain the displayed model results, and the separate
+AI Assistant page supports questions about project findings and inventory
+recommendations. These features call Gemini using the `gemini-2.5-flash` model.
+Configure `GOOGLE_API_KEY` as an environment variable before launching Streamlit; do
+not add API keys to source files or commit them. For example, in PowerShell:
+
+```powershell
+$env:GOOGLE_API_KEY = "your-revoked-and-replaced-key"
+python -m streamlit run app.py
+```
+
+For hosted deployments, configure `GOOGLE_API_KEY` in the host's environment-variable
+settings. If the key is not configured, AI requests show a setup message and the rest
+of the dashboard remains available.
+
 ## Academic Deliverables
 
 - [Academic project report (PDF)](./NERO_Academic_Report.pdf), generated from [ACADEMIC_REPORT.md](./ACADEMIC_REPORT.md)

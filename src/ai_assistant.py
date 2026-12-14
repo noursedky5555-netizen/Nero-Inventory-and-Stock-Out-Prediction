@@ -1,16 +1,23 @@
 import json
 import urllib.error
 import urllib.request
+from collections.abc import Mapping
 
 
 class GeminiAPIError(RuntimeError):
     pass
 
 
+def resolve_api_key(
+    secrets: Mapping[str, str], environment: Mapping[str, str]
+) -> str:
+    return secrets.get("GOOGLE_API_KEY", "") or environment.get("GOOGLE_API_KEY", "")
+
+
 def generate_reply(api_key: str, history: list[dict], context: dict) -> str:
     if not api_key:
         raise GeminiAPIError(
-            "Set the GOOGLE_API_KEY environment variable to enable the AI assistant."
+            "Set GOOGLE_API_KEY in Streamlit secrets or as an environment variable."
         )
     if not history:
         raise ValueError("Conversation history cannot be empty.")
@@ -46,7 +53,7 @@ def generate_reply(api_key: str, history: list[dict], context: dict) -> str:
     }
     request = urllib.request.Request(
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-2.5-flash:generateContent",
+        "gemini-3.5-flash-lite:generateContent",
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
@@ -59,8 +66,18 @@ def generate_reply(api_key: str, history: list[dict], context: dict) -> str:
         with urllib.request.urlopen(request, timeout=30) as response:
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
+        try:
+            error_body = json.loads(error.read().decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            error_body = {}
+        api_error = error_body.get("error", {}) if isinstance(error_body, dict) else {}
+        details = api_error.get("message") if isinstance(api_error, dict) else None
+        if isinstance(details, str):
+            details = details.replace(api_key, "[redacted]")
+        else:
+            details = "Check the API key, model availability, and service settings."
         raise GeminiAPIError(
-            f"Gemini returned HTTP {error.code}. Check the API key and service availability."
+            f"Gemini returned HTTP {error.code}: {details}"
         ) from error
     except urllib.error.URLError as error:
         raise GeminiAPIError(

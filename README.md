@@ -180,18 +180,18 @@ Open `http://localhost:8501`.
 
 The Model Evaluation page can explain the displayed model results, and the separate
 AI Assistant page supports questions about project findings and inventory
-recommendations. These features call Gemini using the `gemini-2.5-flash` model.
-Configure `GOOGLE_API_KEY` as an environment variable before launching Streamlit; do
-not add API keys to source files or commit them. For example, in PowerShell:
+recommendations. These features call Gemini using the `gemini-3.5-flash-lite` model.
+Configure `GOOGLE_API_KEY` in Streamlit secrets or as an environment variable; do not
+add API keys to source files or commit them. For local Streamlit secrets, add this to
+`.streamlit/secrets.toml` (the file is git-ignored):
 
-```powershell
-$env:GOOGLE_API_KEY = "your-revoked-and-replaced-key"
-python -m streamlit run app.py
+```toml
+GOOGLE_API_KEY = "your-api-key"
 ```
 
-For hosted deployments, configure `GOOGLE_API_KEY` in the host's environment-variable
-settings. If the key is not configured, AI requests show a setup message and the rest
-of the dashboard remains available.
+For Streamlit Community Cloud, add `GOOGLE_API_KEY` in the app's Secrets settings.
+Local environment variables are also supported. If the key is not configured, AI
+requests show a setup message and the rest of the dashboard remains available.
 
 ## Academic Deliverables
 

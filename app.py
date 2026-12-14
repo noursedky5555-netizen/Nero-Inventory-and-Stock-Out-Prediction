@@ -8,8 +8,9 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 import pyarrow.dataset as ds
+from streamlit.errors import StreamlitSecretNotFoundError
 
-from src.ai_assistant import GeminiAPIError, generate_reply
+from src.ai_assistant import GeminiAPIError, generate_reply, resolve_api_key
 
 ROOT = Path(__file__).resolve().parent
 logo_svg = base64.b64encode(
@@ -108,6 +109,14 @@ def extract_probability(value):
         return float(value)
     except (TypeError, ValueError):
         return np.nan
+
+
+def get_google_api_key() -> str:
+    try:
+        secrets = st.secrets
+    except StreamlitSecretNotFoundError:
+        secrets = {}
+    return resolve_api_key(secrets, os.environ)
 
 
 stats = read_json("data/processing_stats.json")
@@ -535,7 +544,7 @@ elif page == "Model Evaluation":
     st.caption("Get a plain-language explanation grounded in the metrics shown below.")
     if st.button("Explain the project results", key="explain_project_results"):
         st.session_state.pop("project_results_explanation", None)
-        api_key = os.environ.get("GOOGLE_API_KEY", "")
+        api_key = get_google_api_key()
         result_context = {
             "processing": stats,
             "same_period_demand_metrics": demand_metrics,
@@ -817,7 +826,7 @@ elif page == "AI Assistant":
         chat_messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
-        api_key = os.environ.get("GOOGLE_API_KEY", "")
+        api_key = get_google_api_key()
         try:
             with st.spinner("Thinking..."):
                 answer = generate_reply(api_key, chat_messages, project_context)

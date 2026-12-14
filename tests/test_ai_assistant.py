@@ -69,6 +69,53 @@ def test_generate_reply_includes_safe_gemini_error_details():
             )
 
 
+def test_generate_reply_retries_503_then_uses_fallback_model():
+    response_body = {
+        "candidates": [{
+            "content": {"parts": [{"text": "Fallback model response."}]}
+        }]
+    }
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return json.dumps(response_body).encode("utf-8")
+
+    def overloaded_error():
+        return urllib.error.HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            503,
+            "Unavailable",
+            {},
+            io.BytesIO(b'{"error":{"message":"High demand"}}'),
+        )
+
+    with (
+        patch(
+            "src.ai_assistant.urllib.request.urlopen",
+            side_effect=[overloaded_error(), overloaded_error(), Response()],
+        ) as urlopen,
+        patch("src.ai_assistant.time.sleep") as sleep,
+    ):
+        answer = generate_reply(
+            "test-key",
+            [{"role": "user", "content": "Explain these results."}],
+            {},
+        )
+
+    requested_urls = [call.args[0].full_url for call in urlopen.call_args_list]
+    assert answer == "Fallback model response."
+    assert requested_urls[0].endswith("gemini-3.5-flash-lite:generateContent")
+    assert requested_urls[1] == requested_urls[0]
+    assert requested_urls[2].endswith("gemini-3.8-flash:generateContent")
+    sleep.assert_called_once_with(1)
+
+
 def test_generate_reply_requires_an_api_key():
     with pytest.raises(GeminiAPIError, match="GOOGLE_API_KEY"):
         generate_reply("", [{"role": "user", "content": "Explain this."}], {})

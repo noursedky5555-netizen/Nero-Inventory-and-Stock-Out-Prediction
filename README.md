@@ -180,7 +180,8 @@ Open `http://localhost:8501`.
 
 The Model Evaluation page can explain the displayed model results, and the separate
 AI Assistant page supports questions about project findings and inventory
-recommendations. These features call Gemini using the `gemini-3.5-flash-lite` model.
+recommendations. These features call Gemini using `gemini-3.5-flash-lite`, with one
+retry and a `gemini-3.8-flash` fallback if the service returns HTTP 503.
 Configure `GOOGLE_API_KEY` in Streamlit secrets or as an environment variable; do not
 add API keys to source files or commit them. For local Streamlit secrets, add this to
 `.streamlit/secrets.toml` (the file is git-ignored):
